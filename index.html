@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Un regalo escondido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d14;--bg2:#161a2a;--ink:#efe6d2;--soft:#b9ad95;--gold:#e8b85a;--gold2:#ffd98a;--ember:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+img{max-width:100%}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 100%,#2a1d14 0%,var(--bg2) 45%,var(--bg) 100%) fixed,var(--bg);color:var(--ink);font:18px/1.55 "EB Garamond",Georgia,serif;overflow:hidden}
+canvas#emb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;height:100%;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 56px) max(6vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(6vw,16px,env(safe-area-inset-left,0px))}
+.ph{width:min(560px,100%);margin:auto;text-align:center;animation:in .9s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--gold2);line-height:1.08;margin:.2em 0 .5em;letter-spacing:.01em}
+h1{font-size:clamp(32px,8vw,50px)}h2{font-size:clamp(26px,6.5vw,38px)}
+.lab{font-family:Cinzel,serif;color:var(--gold);font-size:15px;margin:0}
+.rid{font-style:italic;font-size:clamp(19px,4.6vw,22px);color:var(--ink);margin:0 auto 1.2em;max-width:30em}
+p{color:var(--soft);margin:.4em 0}
+button{font:600 17px/1 Cinzel,serif;color:#1d1408;background:linear-gradient(#ffd98a,#d99a3c);border:0;border-radius:999px;padding:16px 28px;min-height:48px;cursor:pointer;box-shadow:0 0 0 1px #ffe3a8 inset,0 8px 30px -6px #e8b85a88;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff3;outline-offset:3px}
+button.ghost{background:transparent;color:var(--gold2);box-shadow:0 0 0 1px #e8b85a77 inset}
+.opts{display:grid;gap:12px;margin:8px auto 0;max-width:340px}
+.opts button.no{animation:shake .4s;opacity:.45}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{min-height:1.6em;font-style:italic;color:var(--gold)}
+.clue{margin:18px auto 22px;padding:14px 18px;border-radius:14px;background:#e8b85a14;box-shadow:0 0 0 1px #e8b85a44 inset;max-width:400px}
+.clue b{font-family:Cinzel,serif;color:var(--gold2);font-weight:700;display:block;font-size:20px;margin-top:2px}
+.dots{position:fixed;top:calc(env(safe-area-inset-top,0px) + 20px);left:0;right:0;display:flex;justify-content:center;gap:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#efe6d230;transition:.4s}
+.dots i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+/* candle */
+.cand{display:block;position:relative;width:46px;height:120px;margin:10px auto 18px;cursor:pointer;border:0;padding:0;background:none;box-shadow:none;min-height:0}
+.cand .body{position:absolute;bottom:0;left:0;right:0;height:92px;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#d9cdb4,#fbf4e4 40%,#c9bb9c)}
+.cand .body::before{content:"";position:absolute;top:-4px;left:0;right:0;height:10px;border-radius:50%;background:#efe5cf}
+.cand .wick{position:absolute;bottom:92px;left:50%;width:2px;height:10px;margin-left:-1px;background:#2b2118;border-radius:1px}
+.fl{position:absolute;bottom:98px;left:50%;width:18px;height:34px;margin-left:-9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 75%,#fff 0 18%,#ffe08a 34%,#ff9a3c 62%,#ff6a2000 72%);transform-origin:50% 90%;opacity:0;transform:scale(.2);transition:.5s}
+.glow{position:absolute;bottom:60px;left:50%;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:radial-gradient(#ffb24a55,#ffb24a00 65%);opacity:0;transition:1s;pointer-events:none}
+.lit .fl{opacity:1;transform:none;animation:fk 1.6s ease-in-out infinite}
+.lit .glow{opacity:1;animation:gl 2.4s ease-in-out infinite}
+@keyframes fk{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(1.06,.94) rotate(2deg)}60%{transform:scale(.95,1.07) rotate(-1deg)}}
+@keyframes gl{50%{opacity:.75}}
+.tap{font-size:15px}
+#p1:not([hidden]){display:flex;flex-direction:column;align-self:stretch;margin:0 auto}
+#p1.ok{align-self:auto;margin:auto}
+#p1 .rid{margin-bottom:.5em}#p1 .msg{margin:0}
+.field{flex:1 1 auto;min-height:300px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;margin-top:4px;transition:opacity .6s}
+@media(min-width:560px){.field{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.field.out{opacity:0}
+[hidden]{display:none!important}
+.obj{background:none;box-shadow:none;padding:4px;min-height:44px;border-radius:14px;display:grid;place-items:center;transform:translate(var(--x),var(--y)) rotate(var(--r));transition:background .2s}
+.obj:hover{background:#efe6d20d}
+.obj svg{width:100%;height:100%;max-width:76px;max-height:76px}
+.obj.no{animation:shake .4s}
+.obj.gone{opacity:.25}
+/* ring */
+.ring{width:150px;height:150px;margin:0 auto 12px;display:block;animation:spin 5s linear infinite}
+@keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.18)}}
+/* hold */
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:18px 32px}
+.hold span{position:relative}
+.hold::after{content:"";position:absolute;inset:0;background:#fff8;transform:scaleX(var(--p,0));transform-origin:left;mix-blend-mode:soft-light}
+.eq{font-family:Cinzel,serif;color:var(--gold2);font-size:clamp(18px,4.6vw,22px);margin:4px 0 22px;line-height:1.7}
+.eq em{color:var(--soft);font-style:normal}
+/* final */
+#p5{width:min(720px,100%)}
+#p5 .big{margin-bottom:.25em}#p5 .tk{margin-top:14px}#p5 .sig{margin-top:16px}
+.row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,14px);margin:0 auto 18px;height:86px}
+.row .cand{transform:scale(var(--s));transform-origin:bottom;margin:0;height:120px;cursor:default;flex:none}
+.big{font-size:clamp(34px,9vw,60px)}
+.tk{margin:18px auto 0;max-width:560px;border-radius:18px;padding:22px clamp(16px,4vw,30px);background:linear-gradient(160deg,#2a2116,#171310);box-shadow:0 0 0 1px #e8b85a66 inset,0 30px 80px -20px #ff9a3c55;text-align:left;position:relative}
+.tk::before,.tk::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg)}
+.tk::before{left:-11px}.tk::after{right:-11px}
+.tk h3{font-family:Cinzel,serif;color:var(--gold2);margin:0 0 14px;font-size:clamp(18px,4.4vw,22px);line-height:1.2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 18px;border-top:1px dashed #e8b85a55;padding-top:14px}
+.grid div small{display:block;font-family:Cinzel,serif;color:var(--gold);font-size:13px}
+.grid div span{color:var(--ink);font-size:19px;line-height:1.3}
+.sig{margin-top:22px;font-style:italic;color:var(--gold)}
+.again{margin-top:14px;font-size:14px;padding:12px 20px}
+.vault,.tix{margin:28px auto 0;max-width:560px;padding-top:24px;border-top:1px solid #e8b85a33}
+#vf{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#ans{font:18px "EB Garamond",Georgia,serif;color:var(--ink);background:#0b0d14aa;border:1px solid #e8b85a77;border-radius:999px;padding:12px 20px;min-height:48px;width:min(100%,220px);text-align:center}
+#ans:focus-visible{outline:3px solid #e8b85a55;outline-offset:2px}
+#vf.no{animation:shake .4s}
+.hint{font-family:Cinzel,serif;color:var(--gold2);font-size:17px;background:#e8b85a14;border-radius:12px;padding:12px 16px;box-shadow:0 0 0 1px #e8b85a44 inset}
+.qr{width:min(240px,70vw);margin:14px auto;padding:10px;background:#fff;border-radius:16px;box-shadow:0 0 0 3px #e8b85a,0 20px 60px -15px #ff9a3c88}
+.qr svg{display:block;width:100%;height:auto}
+.qr svg rect[fill="white"],.qr svg rect[fill="#ffffff"]{fill:#fff}
+.dlink{display:inline-block;margin:4px 0 22px;font:600 17px/1 Cinzel,serif;color:#1d1408;background:linear-gradient(#ffd98a,#d99a3c);border-radius:999px;padding:16px 28px;text-decoration:none}
+#p5 .ph-in>*{animation:in 1s ease both}
+@media(max-height:700px){.row{height:66px}.row .cand{--s:.55!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lit .fl{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="emb" aria-hidden="true"></canvas>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<main>
+<section class="ph" id="p0">
+  <p class="lab">Un mensaje para</p>
+  <h1>Trini y Jesús</h1>
+  <p class="rid">Aquí hay un regalo escondido. Para encontrarlo tendréis que superar tres pruebas. Cada una os dará una pista, y si las juntáis todas, el regalo aparecerá.</p>
+  <button data-go="1">Empezar el viaje</button>
+</section>
+
+<section class="ph" id="p1" hidden>
+  <p class="lab">Primera prueba</p>
+  <p class="rid">Lloro cera y no estoy triste,<br>cuanto más vivo, más pequeña me hago,<br>y en la oscuridad soy la mejor compañía.</p>
+  <p class="tap" id="t1">Entre todos estos objetos me escondo yo. Tocadme.</p>
+  <p class="msg" id="m1"></p>
+  <div class="field" id="field"></div>
+  <div id="r1" hidden>
+    <span class="cand lit" id="c1" aria-hidden="true"><span class="glow"></span><span class="body"></span><span class="wick"></span><span class="fl"></span></span>
+    <div class="clue">Primera pista<b>Habrá velas. Cientos de velas.</b></div>
+    <button data-go="2">Siguiente prueba</button>
+  </div>
+</section>
+
+<section class="ph" id="p2" hidden>
+  <p class="lab">Segunda prueba</p>
+  <p class="rid">Sin manos toco, sin boca canto,<br>no se me ve pero se me siente,<br>y a veces se os eriza la piel cuando llego.</p>
+  <div class="opts" data-ok="mus">
+    <button data-a="vie">El viento</button>
+    <button data-a="mus">La música</button>
+    <button data-a="eco">El eco</button>
+  </div>
+  <p class="msg" id="m2"></p>
+  <div id="r2" hidden>
+    <div class="clue">Segunda pista<b>Habrá música en directo.</b></div>
+    <button data-go="3">Última prueba</button>
+  </div>
+</section>
+
+<section class="ph" id="p3" hidden>
+  <p class="lab">Tercera prueba</p>
+  <p class="rid">No tengo principio ni tengo final,<br>soy pequeño y dorado,<br>y en una historia muy larga, todos me buscaban.</p>
+  <div class="opts" data-ok="ani">
+    <button data-a="mon">Una moneda</button>
+    <button data-a="cor">Una corona</button>
+    <button data-a="ani">Un anillo</button>
+  </div>
+  <p class="msg" id="m3"></p>
+  <div id="r3" hidden>
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#e8b85a"/><stop offset="1" stop-color="#8a5a18"/></linearGradient></defs><circle cx="50" cy="50" r="34" fill="none" stroke="url(#g)" stroke-width="11"/><circle cx="50" cy="50" r="38.5" fill="none" stroke="#fff6" stroke-width="1"/></svg>
+    <div class="clue">Tercera pista<b>Viajaréis a la Tierra Media.</b></div>
+    <button data-go="4">Juntar las pistas</button>
+  </div>
+</section>
+
+<section class="ph" id="p4" hidden>
+  <p class="lab">Ya casi está</p>
+  <h2>Juntad las tres pistas</h2>
+  <p class="eq">Velas <em>+</em> música en directo <em>+</em> Tierra Media</p>
+  <button class="hold" id="hold"><span>Mantened pulsado para descubrirlo</span></button>
+  <p class="tap" style="margin-top:14px">Los dos a la vez, si os atrevéis</p>
+</section>
+
+<section class="ph" id="p5" hidden>
+  <div class="row" id="row" aria-hidden="true"></div>
+  <p class="lab">Trini, hija de Goldi, y Jesús, hijo de Almonacid: vuestro regalo es</p>
+  <h1 class="big">Un concierto a la luz de las velas</h1>
+  <p class="rid" style="margin-bottom:0">con la música de <b style="color:var(--gold2);font-style:normal">El Señor de los Anillos</b></p>
+  <div class="tk">
+    <h3 id="tTitle"></h3>
+    <div class="grid" id="info"></div>
+  </div>
+  <div class="vault" id="vault">
+    <p class="lab">Una última prueba</p>
+    <p class="rid">Para poder tener las entradas necesito que resolváis un último acertijo: ¿qué día se formó vuestra propia «Comunidad del Anillo»?</p>
+    <form id="vf"><input id="ans" autocomplete="off" placeholder="día/mes/año" aria-label="Respuesta"><button id="vb">Comprobar</button></form>
+    <p class="msg" id="vm"></p>
+    <p class="hint" id="vh" hidden>Pista: vuestra boda, sucios y rastreros hobbits.</p>
+  </div>
+  <div class="tix" id="tix" hidden>
+    <p class="lab">¡Correcto! Las entradas son vuestras</p>
+    <p class="tap">Escanead este código y os llevará a vuestras entradas para guardarlas en el móvil.</p>
+    <div class="qr" id="qr"></div>
+    <a class="dlink" id="dlink" hidden>Abrir las entradas</a>
+    <p class="tap">En la puerta solo tenéis que enseñar el código QR de cada entrada, desde el móvil o impreso.</p>
+  </div>
+  <p class="sig" id="sig"></p>
+  <button class="ghost again" data-go="0">Volver a empezar</button>
+</section>
+</main>
+
+<script>
+{
+// ✦ Datos del regalo: cámbialos aquí ✦
+const CFG={
+  title:"Candlelight: El Señor de los Anillos",
+  info:[["Fecha","Sábado, 23 de enero de 2027"],["Hora","17:00"],["Lugar","Círculo de Bellas Artes, Calle de Alcalá 42, Madrid"],["Entradas","2, una para cada uno"]],
+  sig:"Con todo mi cariño. Que disfrutéis del viaje."
+};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const dots=$$('.dots i');
+let cur=0;
+function go(n){
+  $('#p'+cur).hidden=true; cur=n; const el=$('#p'+n); el.hidden=false;
+  el.style.animation='none'; el.offsetHeight; el.style.animation='';
+  dots.forEach((d,i)=>d.classList.toggle('on',i<n||n===5));
+  if(n===0) reset();
+  if(n===5) finale();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) go(+b.dataset.go)});
+
+// prueba 1: un campo de objetos, la vela es uno de ellos
+const OBJ=[
+['vela','una vela','<rect x="24" y="22" width="16" height="36" rx="3" fill="#efe5cf"/><ellipse cx="32" cy="22" rx="8" ry="2.5" fill="#fbf4e4"/><path d="M32 20v-7" stroke="#2b2118" stroke-width="2" stroke-linecap="round"/><path d="M27 26q2 6 0 11" stroke="#d9cdb4" stroke-width="2" fill="none"/>'],
+['hielo','un cubito de hielo','<rect x="14" y="18" width="34" height="32" rx="6" fill="#bfe3f2"/><path d="M19 24h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M52 46q3 5 0 8q-3-3 0-8z" fill="#bfe3f2"/>'],
+['reloj','un reloj de arena','<path d="M18 10h28M18 54h28" stroke="#e8b85a" stroke-width="4" stroke-linecap="round"/><path d="M21 12h22q0 12-11 20q11 8 11 20H21q0-12 11-20Q21 24 21 12z" fill="#ffffff22" stroke="#efe5cf" stroke-width="2"/><path d="M25 50h14q-2-7-7-9q-5 2-7 9zM27 20h10q-1 5-5 8q-4-3-5-8z" fill="#e8b85a"/>'],
+['farol','un farol','<path d="M26 10h12M32 5v5" stroke="#9aa3b2" stroke-width="3" stroke-linecap="round"/><path d="M22 14h20l-3 6H25z" fill="#6b6f7a"/><rect x="24" y="20" width="16" height="28" rx="2" fill="#ffffff1a" stroke="#9aa3b2" stroke-width="2.5"/><path d="M32 20v28" stroke="#9aa3b2" stroke-width="2"/><path d="M20 48h24l-2 6H22z" fill="#6b6f7a"/>'],
+['luna','la luna','<path d="M40 8a24 24 0 1 0 14 40A20 20 0 1 1 40 8z" fill="#f3e3b0"/>'],
+['estrella','una estrella','<path d="M32 6l7 17 18 1-14 11 5 18-16-10-16 10 5-18L7 24l18-1z" fill="#e8b85a"/>'],
+['llave','una llave','<circle cx="20" cy="32" r="10" fill="none" stroke="#e8b85a" stroke-width="5"/><path d="M30 32h26M48 32v8M54 32v6" stroke="#e8b85a" stroke-width="5" stroke-linecap="round"/>'],
+['manzana','una manzana','<path d="M32 20c-6-5-20-4-20 12c0 14 10 24 20 20c10 4 20-6 20-20c0-16-14-17-20-12z" fill="#c8463a"/><path d="M32 20q0-8 5-12" stroke="#6b4a2a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 14q8-6 14-2q-6 6-14 2z" fill="#6c8a4a"/>'],
+['libro','un libro','<path d="M10 16q11-4 22 2v34q-11-6-22-2z" fill="#8a5a3a"/><path d="M54 16q-11-4-22 2v34q11-6 22-2z" fill="#a66d45"/><path d="M14 22q8-2 15 2M14 28q8-2 15 2M35 24q7-4 15-2M35 30q7-4 15-2" stroke="#efe5cf88" stroke-width="2" fill="none"/>'],
+['pluma','una pluma','<path d="M50 8C30 12 16 30 14 52c14-4 34-18 36-44z" fill="#efe5cf"/><path d="M50 8L10 58" stroke="#b9ad95" stroke-width="2"/>'],
+['seta','una seta','<path d="M8 32q24-34 48 0z" fill="#c8463a"/><circle cx="22" cy="24" r="3" fill="#fff"/><circle cx="36" cy="19" r="3.5" fill="#fff"/><circle cx="46" cy="27" r="2.5" fill="#fff"/><path d="M24 32h16l-2 20q-6 3-12 0z" fill="#efe5cf"/>'],
+['hoja','una hoja','<path d="M12 52C10 26 30 10 54 10c0 26-18 44-42 42z" fill="#6c8a4a"/><path d="M12 52L44 20" stroke="#4d6635" stroke-width="2.5"/>'],
+['campana','una campana','<path d="M20 44q0-24 12-26q12 2 12 26l4 4H16z" fill="#e8b85a"/><circle cx="32" cy="53" r="4" fill="#c9962f"/><path d="M32 18v-6" stroke="#e8b85a" stroke-width="3"/>'],
+['taza','una taza','<path d="M14 22h30v18a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z" fill="#a66d45"/><path d="M44 28h4a6 6 0 0 1 0 12h-4" stroke="#a66d45" stroke-width="4" fill="none"/><path d="M24 16q-3-4 0-8M32 16q-3-4 0-8" stroke="#efe5cf77" stroke-width="2" fill="none"/>'],
+['espada','una espada','<path d="M32 4l5 8v30H27V12z" fill="#d6dbe4"/><path d="M20 42h24v5H20z" fill="#e8b85a"/><path d="M29 47h6v9h-6z" fill="#6b4a2a"/><circle cx="32" cy="59" r="3" fill="#e8b85a"/>'],
+['bellota','una bellota','<path d="M18 28h28q0 24-14 28Q18 52 18 28z" fill="#b07a3c"/><path d="M14 30q2-14 18-14t18 14z" fill="#6b4a2a"/><path d="M32 16v-6" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/>'],
+['pipa','una pipa','<path d="M8 22q16 10 28 8" stroke="#6b4a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 22h18v16a9 9 0 0 1-18 0z" fill="#8a5a3a"/><ellipse cx="43" cy="22" rx="9" ry="3" fill="#3b2818"/>'],
+['mapa','un mapa','<path d="M10 14l14 4 16-4 14 4v34l-14-4-16 4-14-4z" fill="#e6d3a3"/><path d="M24 18v34M40 14v34" stroke="#b9a070" stroke-width="1.5"/><path d="M16 40q8-12 16-6t14-14" stroke="#c8463a" stroke-width="2" fill="none" stroke-dasharray="3 3"/>'],
+['pan','una hogaza de pan','<path d="M8 40q0-18 24-18t24 18q0 8-24 8T8 40z" fill="#c98a45"/><path d="M20 30l4 8M30 28l4 9M40 30l4 8" stroke="#8a5a2a" stroke-width="2.5" stroke-linecap="round"/>'],
+['escudo','un escudo','<path d="M32 6l20 8v16c0 14-10 22-20 28C22 52 12 44 12 30V14z" fill="#6b6f7a"/><path d="M32 12l14 6v12c0 10-7 17-14 21z" fill="#8a8f9c"/>']
+];
+const HINT={hielo:'¡Uy, casi! El hielo también llora y encoge… pero no os acompaña en la oscuridad.',farol:'Da luz, sí… pero no llora cera.',reloj:'Se consume con el tiempo, pero no llora.',luna:'Acompaña en la oscuridad, pero no llora cera.',estrella:'Brilla en la oscuridad, pero no se hace pequeña.',pipa:'Un hobbit la elegiría… pero no es la respuesta.'};
+function buildField(){
+  const a=[...OBJ].sort(()=>Math.random()-.5), rnd=n=>(Math.random()*2-1)*n;
+  $('#field').innerHTML=a.map(([k,n,s])=>`<button class="obj" data-k="${k}" aria-label="${n}" style="--r:${rnd(14).toFixed(0)}deg;--x:${rnd(6).toFixed(0)}px;--y:${rnd(6).toFixed(0)}px"><svg viewBox="0 0 64 64" aria-hidden="true">${s}</svg></button>`).join('');
+}
+buildField();
+$('#field').addEventListener('click',e=>{
+  const b=e.target.closest('.obj'), f=$('#field'); if(!b||f.dataset.done) return;
+  if(b.dataset.k==='vela'){
+    f.dataset.done=1; f.classList.add('out'); $('#t1').hidden=true; $('#m1').textContent='';
+    setTimeout(()=>{f.hidden=true; $('#p1').classList.add('ok'); $('#r1').hidden=false; burst()},600);
+  } else {
+    b.classList.remove('no'); b.offsetWidth; b.classList.add('no','gone');
+    $('#m1').textContent=HINT[b.dataset.k]||nope[Math.floor(Math.random()*nope.length)];
+  }
+});
+
+// pruebas 2 y 3
+const nope=["Casi… pero no.","Pensadlo un poco más.","Frío, frío."];
+$$('.opts').forEach(box=>{
+  const ph=box.closest('.ph').id.slice(1);
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b||box.dataset.done) return;
+    if(b.dataset.a===box.dataset.ok){
+      box.dataset.done=1; box.hidden=true; $('#m'+ph).textContent='';
+      $('#r'+ph).hidden=false; burst();
+    } else {
+      b.classList.remove('no'); b.offsetWidth; b.classList.add('no');
+      $('#m'+ph).textContent=nope[Math.floor(Math.random()*nope.length)];
+    }
+  });
+});
+
+// mantener pulsado
+const hb=$('#hold'); let t0=0,raf=0;
+function tick(t){const p=Math.min(1,(t-t0)/2200); hb.style.setProperty('--p',p); if(p>=1){stop();go(5)} else raf=requestAnimationFrame(tick)}
+function start(e){e.preventDefault(); if(raf) return; t0=performance.now(); raf=requestAnimationFrame(tick)}
+function stop(){cancelAnimationFrame(raf); raf=0; hb.style.setProperty('--p',0)}
+hb.addEventListener('pointerdown',start);
+['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,stop));
+hb.addEventListener('contextmenu',e=>e.preventDefault());
+hb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(!e.repeat)start(e)}});
+hb.addEventListener('keyup',stop);
+
+// final
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function finale(){
+  $('#tTitle').textContent=CFG.title;
+  $('#info').innerHTML=CFG.info.map(([k,v])=>`<div><small>${esc(k)}</small><span>${esc(v)}</span></div>`).join('');
+  $('#sig').textContent=CFG.sig;
+  const n=window.innerWidth<480?9:13, mid=(n-1)/2;
+  $('#row').innerHTML=Array.from({length:n},(_,i)=>{
+    const s=(.72-Math.abs(i-mid)/mid*.32).toFixed(2);
+    return `<span class="cand" style="--s:${s}"><span class="glow"></span><span class="body"></span><span class="wick"></span><span class="fl"></span></span>`}).join('');
+  [...$('#row').children].forEach((c,i)=>setTimeout(()=>c.classList.add('lit'),250+Math.abs(i-mid)*180));
+  for(let k=0;k<4;k++) setTimeout(burst,k*500);
+}
+function reset(){
+  const f=$('#field'); delete f.dataset.done; f.classList.remove('out'); f.hidden=false; buildField();
+  $('#p1').classList.remove('ok'); $('#t1').hidden=false; $('#r1').hidden=true; $('#m1').textContent='';
+  $$('.opts').forEach(b=>{delete b.dataset.done; b.hidden=false; b.querySelectorAll('button').forEach(x=>x.classList.remove('no'))});
+  ['#r2','#r3'].forEach(s=>$(s).hidden=true); $('#m2').textContent=''; $('#m3').textContent='';
+}
+
+// cofre de las entradas: el PDF va cifrado y solo se abre con la fecha correcta
+const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+function norm(s){
+  s=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const [m,n] of Object.entries(MES)) s=s.replace(m,' '+n+' ');
+  const p=s.match(/\d+/g); if(!p||p.length<3) return null;
+  let [d,m,y]=p.map(Number); if(y<100) y+=2000;
+  if(!(d>=1&&d<=31&&m>=1&&m<=12)) return null;
+  return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+let tries=0;
+const LINK='1q2W1ksgD9YG4v/7gIfxKg0q22x2GyC9oCh1upuj/WkAEXfYgrvvjb/eIHdbjOJoMvtlyBBRAT1BYLLnwaf3AxfT4+3c8znLPKL54UDTCkJA1YtmMnnhRNIUKdNjZiHUGl+lSA2py1esNnARUenJdw2l/d9ItA8mKBQ9ZPIs';
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function dec(k,buf){
+  const s=crypto.subtle, base=await s.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);
+  const key=await s.deriveKey({name:'PBKDF2',salt:buf.slice(0,16),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{return new Uint8Array(await s.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},key,buf.slice(28)))}catch(e){return null}
+}
+async function unlock(k){
+  if(!k) return null;
+  return dec(k,b64(LINK));
+}
+async function showLink(k){
+  const box=$('#qr');
+  try{
+    const u=new TextDecoder().decode(await dec(k,b64(LINK)));
+    if(!u.startsWith('https://')) throw 0;
+    $('#dlink').href=u; $('#dlink').hidden=false;
+    if(!window.qrcode) await load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+    const q=qrcode(0,'M'); q.addData(u); q.make();
+    box.innerHTML=q.createSvgTag({cellSize:6,margin:3,scalable:true});
+  }catch(e){box.hidden=true}
+}
+const wrong=["Ese no es el día… la Comunidad os mira con decepción.","Tampoco. Pensadlo bien, que os jugáis las entradas.","No. Ni el mago más sabio os daría las entradas con esa fecha."];
+$('#vf').addEventListener('submit',async e=>{
+  e.preventDefault(); const vb=$('#vb'); if(vb.disabled) return;
+  vb.disabled=true; $('#vm').textContent='Probando la llave…';
+  let bytes=null;
+  try{bytes=await unlock(norm($('#ans').value))}catch(err){$('#vm').textContent='No se ha podido abrir el cofre. Probad otra vez en un momento.'; vb.disabled=false; return}
+  vb.disabled=false;
+  if(!bytes){
+    tries++; $('#vm').textContent=wrong[(tries-1)%wrong.length];
+    const f=$('#vf'); f.classList.remove('no'); f.offsetWidth; f.classList.add('no');
+    if(tries>=2) $('#vh').hidden=false;
+    return;
+  }
+  $('#vault').hidden=true; $('#tix').hidden=false; burst(); burst();
+  $('#tix').scrollIntoView({behavior:'smooth',block:'start'});
+  showLink(norm($('#ans').value));
+});
+function load(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+
+// brasas
+const cv=$('#emb'), cx=cv.getContext('2d'); let W,H,parts=[];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const d=devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*d; cv.height=H*d; cx.setTransform(d,0,0,d,0,0)}
+const emRo=new ResizeObserver(size); emRo.observe(cv);
+function add(x,y,v){parts.push({x,y,vx:(Math.random()-.5)*v,vy:-(.3+Math.random()*v),r:.8+Math.random()*2.2,l:1,d:.002+Math.random()*.004})}
+function burst(){if(still)return; for(let i=0;i<40;i++) add(W/2+(Math.random()-.5)*W*.5,H*.65,2.2)}
+function loop(){
+  if(!still){
+    if(parts.length<70&&Math.random()<.25) add(Math.random()*W,H+10,.6);
+    cx.clearRect(0,0,W,H);
+    parts=parts.filter(p=>(p.l-=p.d)>0);
+    for(const p of parts){p.x+=p.vx+Math.sin(p.y/40)*.2; p.y+=p.vy; p.vx*=.99;
+      cx.globalAlpha=p.l*.85; cx.fillStyle=p.r>2?'#ffd98a':'#ff8a3d'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill()}
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+}
+</script>
+
+</body>
+</html>
